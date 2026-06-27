@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrusel Dr. Beckmann — PitaClean</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #2C2C2A;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 40px;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .label {
+    color: #888;
+    font-size: 13px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    align-self: flex-start;
+  }
+
+  .slide-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 540px;
+  }
+
+  /* LÁMINA BASE */
+  .slide {
+    width: 540px;
+    height: 675px;
+    position: relative;
+    overflow: hidden;
+    background: #F2E8D5;
+  }
+
+  /* TEXTURA PERGAMINO */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(180,140,80,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(140,100,50,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 50%, rgba(200,160,90,0.08) 0%, transparent 80%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ZONA SUPERIOR — imagen IA va aquí */
+  .zone-top {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 285px;
+    background: #C8A96E;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 30px;
+    z-index: 2;
+  }
+
+  .zone-top-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(60,35,10,0.45);
+    z-index: 1;
+  }
+
+  .placeholder-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .problem-text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    font-style: italic;
+    color: #FF5B5B;
+    text-align: center;
+    line-height: 1.35;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    padding: 8px 14px;
+    border: 1.5px solid #FF5B5B;
+    border-radius: 4px;
+    background: rgba(255,91,91,0.08);
+  }
+
+  .img-placeholder {
+    width: 100%;
+    height: 110px;
+    border: 2px dashed rgba(255,255,255,0.3);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .img-placeholder span {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* BARRA CENTRAL */
+  .bar {
+    position: absolute;
+    left: 0; right: 0;
+    top: 285px;
+    height: 56px;
+    background: #009999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+  }
+
+  .bar-text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* ZONA INFERIOR — imagen IA va aquí */
+  .zone-bot {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    top: 341px;
+    background: #E8D9B8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 30px 50px;
+    z-index: 2;
+  }
+
+  .zone-bot-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(200,160,80,0.12);
+    z-index: 1;
+  }
+
+  .placeholder-bot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .solution-text {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #007777;
+    text-align: center;
+    line-height: 1.35;
+  }
+
+  /* LOGO PLACEHOLDER */
+  .logo-area {
+    position: absolute;
+    bottom: 14px;
+    right: 16px;
+    z-index: 10;
+    background: rgba(255,255,255,0.85);
+    border-radius: 6px;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-area span {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    color: #333399;
+    letter-spacing: 0.05em;
+  }
+
+  /* LÁMINA 4 especial — grilla productos */
+  .grilla {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    padding: 0 10px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .grilla-item {
+    background: rgba(255,255,255,0.7);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(0,153,153,0.2);
+  }
+
+  .grilla-img {
+    width: 70px;
+    height: 70px;
+    background: rgba(0,153,153,0.08);
+    border-radius: 6px;
+    border: 1.5px dashed rgba(0,153,153,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .grilla-img span {
+    font-size: 9px;
+    color: #009999;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .grilla-name {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    color: #333399;
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  /* LÁMINA 5 CTA */
+  .slide-cta {
+    width: 540px;
+    height: 675px;
+    background: #F0FBFB;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 50px 44px;
+  }
+
+  .cta-eyebrow {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: #009999;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .cta-headline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: #003333;
+    line-height: 1.15;
+    margin-bottom: 22px;
+  }
+
+  .cta-sub {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: #005555;
+    line-height: 1.6;
+    margin-bottom: 30px;
+  }
+
+  .cta-dm {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #009999;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 14px 24px;
+    border-radius: 6px;
+    letter-spacing: 0.05em;
+    align-self: flex-start;
+  }
+
+  .cta-handle {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #009999;
+    margin-top: 24px;
+  }
+
+  .cta-logo {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 6px;
+    padding: 6px 12px;
+  }
+
+  .cta-logo span {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #333399;
+  }
+
+  .cta-accent {
+    position: absolute;
+    top: 0; right: 0;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle at top right, rgba(0,172,169,0.15), transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-accent2 {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 150px; height: 150px;
+    background: radial-gradient(circle at bottom left, rgba(51,51,153,0.08), transparent 70%);
+    pointer-events: none;
+  }
+
+  /* NOTA AL PIE de cada lámina */
+  .slide-note {
+    background: #1a1a1a;
+    border-left: 3px solid #009999;
+    padding: 10px 14px;
+    margin-top: 10px;
+    width: 100%;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .slide-note p {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    color: #aaa;
+    line-height: 1.5;
+  }
+
+  .slide-note strong {
+    color: #009999;
+  }
+</style>
+</head>
+<body>
+
+<!-- LÁMINA 1 -->
+<div class="slide-wrap">
+  <div class="label">Lámina 1 / 5 — Hook</div>
+  <div class="slide" data-document-role="page" data-label="L1 Hook">
+
+    <div class="zone-top">
+      <div class="zone-top-overlay"></div>
+      <div class="placeholder-top">
+        <div class="problem-text">"Mi sofá tiene manchas<br>que ya no puedo esconder"</div>
+        <div class="img-placeholder">
+          <span>📷 Aquí va imagen Nano Banana<br>Sofá manchado — estilo grabado vintage sepia oscuro<br>1080 × 560 px</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <div class="bar-text">Antes del Dr. Beckmann</div>
+    </div>
+
+    <div class="zone-bot">
+      <div class="zone-bot-overlay"></div>
+      <div class="placeholder-bot">
+        <div class="img-placeholder" style="height:130px;">
+          <span>📷 Aquí va imagen Nano Banana<br>Sofá limpio impecable — estilo grabado vintage sepia claro<br>1080 × 560 px</span>
+        </div>
+        <div class="solution-text">El sofá volvió a verse<br>como el primer día</div>
+      </div>
+    </div>
+
+    <div class="logo-area">
+      <span>🔵 LOGO PITACLEAN</span>
+    </div>
+
+  </div>
+  <div class="slide-note">
+    <p><strong>Nano Banana arriba:</strong> Sofá manchado estilo grabado vintage sepia oscuro. Fondo oscuro #1A1A1A con overlay 45% oscuridad.<br>
+    <strong>Nano Banana abajo:</strong> Mismo sofá limpio e impecable, sepia más claro y luminoso. Fondo #E8D9B8.<br>
+    <strong>Logo:</strong> PNG PitaClean — esquina inferior derecha — ancho 120px.</p>
+  </div>
+</div>
+
+<!-- LÁMINA 2 -->
+<div class="slide-wrap">
+  <div class="label">Lámina 2 / 5 — El problema</div>
+  <div class="slide" data-document-role="page" data-label="L2 Problema">
+
+    <div class="zone-top">
+      <div class="zone-top-overlay"></div>
+      <div class="placeholder-top">
+        <div class="problem-text">"Las manchas de mi sofá<br>me dan vergüenza cuando llega visita"</div>
+        <div class="img-placeholder">
+          <span>📷 Nano Banana — Familia mirando sofá manchado con incomodidad<br>Estilo grabado vintage sepia oscuro — 1080 × 560 px</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <div class="bar-text">Lo que una mancha destruye</div>
+    </div>
+
+    <div class="zone-bot">
+      <div class="zone-bot-overlay"></div>
+      <div class="placeholder-bot">
+        <div class="img-placeholder" style="height:130px;">
+          <span>📷 Nano Banana — Familia relajada en sala impecable, sofá limpio<br>Estilo grabado vintage sepia claro — 1080 × 560 px</span>
+        </div>
+        <div class="solution-text">Tu sala vuelve a ser<br>el lugar que quieres mostrar</div>
+      </div>
+    </div>
+
+    <div class="logo-area">
+      <span>🔵 LOGO PITACLEAN</span>
+    </div>
+
+  </div>
+  <div class="slide-note">
+    <p><strong>Nano Banana arriba:</strong> Personas con expresión de incomodidad mirando sofá con manchas visibles.<br>
+    <strong>Nano Banana abajo:</strong> Mismas personas sonriendo en sala limpia y ordenada con sofá impecable.</p>
+  </div>
+</div>
+
+<!-- LÁMINA 3 -->
+<div class="slide-wrap">
+  <div class="label">Lámina 3 / 5 — La solución</div>
+  <div class="slide" data-document-role="page" data-label="L3 Solucion">
+
+    <div class="zone-top">
+      <div class="zone-top-overlay"></div>
+      <div class="placeholder-top">
+        <div class="problem-text">"Probé de todo y las manchas<br>siguen ahí"</div>
+        <div class="img-placeholder">
+          <span>📷 Nano Banana — Persona frustrada con productos de limpieza sin resultado<br>Estilo grabado vintage sepia oscuro — 1080 × 560 px</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <div class="bar-text">Con Dr. Beckmann actúa en 3 minutos</div>
+    </div>
+
+    <div class="zone-bot">
+      <div class="zone-bot-overlay"></div>
+      <div class="placeholder-bot">
+        <div class="img-placeholder" style="height:90px;">
+          <span>📷 Nano Banana — Persona sonriendo aplicando Dr. Beckmann en sofá<br>Estilo grabado vintage sepia claro — 1080 × 560 px</span>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:6px; position:relative; z-index:2;">
+          <div style="background:rgba(0,153,153,0.12); border-radius:6px; padding:7px 12px; text-align:center;">
+            <div style="font-family:'Montserrat',sans-serif; font-size:10px; font-weight:700; color:#007777; letter-spacing:0.05em;">✓ SIN ESFUERZO</div>
+          </div>
+          <div style="background:rgba(0,153,153,0.12); border-radius:6px; padding:7px 12px; text-align:center;">
+            <div style="font-family:'Montserrat',sans-serif; font-size:10px; font-weight:700; color:#007777; letter-spacing:0.05em;">✓ EN 3 MINUTOS</div>
+          </div>
+          <div style="background:rgba(0,153,153,0.12); border-radius:6px; padding:7px 12px; text-align:center;">
+            <div style="font-family:'Montserrat',sans-serif; font-size:10px; font-weight:700; color:#007777; letter-spacing:0.05em;">✓ HECHO EN ALEMANIA</div>
+          </div>
+        </div>
+        <div class="solution-text" style="margin-top:8px;">La mancha desaparece.<br>El color original vuelve.</div>
+      </div>
+    </div>
+
+    <div class="logo-area">
+      <span>🔵 LOGO PITACLEAN</span>
+    </div>
+
+  </div>
+  <div class="slide-note">
+    <p><strong>Nano Banana arriba:</strong> Persona frustrada rodeada de productos que no funcionan.<br>
+    <strong>Nano Banana abajo:</strong> Persona aplicando el producto con el cepillo ergonómico, sofá limpiándose visiblemente.<br>
+    <strong>Producto:</strong> Aquí puedes añadir el PNG de Dr. Beckmann en esquina inferior izquierda de la zona inferior.</p>
+  </div>
+</div>
+
+<!-- LÁMINA 4 -->
+<div class="slide-wrap">
+  <div class="label">Lámina 4 / 5 — Dónde usarlo</div>
+  <div class="slide" data-document-role="page" data-label="L4 Donde">
+
+    <div class="zone-top">
+      <div class="zone-top-overlay"></div>
+      <div class="placeholder-top">
+        <div class="problem-text">"No sabía que servía<br>para tantas cosas"</div>
+        <div class="img-placeholder">
+          <span>📷 Nano Banana — Collage de espacios: sofá, auto, alfombra, colchón<br>Estilo grabado vintage sepia oscuro — 1080 × 560 px</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <div class="bar-text">Úsalo en todo el hogar y tu auto</div>
+    </div>
+
+    <div class="zone-bot" style="padding: 16px 20px 50px;">
+      <div class="zone-bot-overlay"></div>
+      <div class="grilla">
+        <div class="grilla-item">
+          <div class="grilla-img"><span>🛋️<br>SOFÁS Y<br>SILLONES</span></div>
+          <div class="grilla-name">Sofás y Sillones</div>
+        </div>
+        <div class="grilla-item">
+          <div class="grilla-img"><span>🚗<br>ASIENTOS<br>DE AUTO</span></div>
+          <div class="grilla-name">Asientos de Auto</div>
+        </div>
+        <div class="grilla-item">
+          <div class="grilla-img"><span>🪑<br>ALFOMBRAS<br>Y TAPETES</span></div>
+          <div class="grilla-name">Alfombras y Tapetes</div>
+        </div>
+        <div class="grilla-item">
+          <div class="grilla-img"><span>🛏️<br>COLCHONES<br>Y COJINES</span></div>
+          <div class="grilla-name">Colchones y Cojines</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="logo-area">
+      <span>🔵 LOGO PITACLEAN</span>
+    </div>
+
+  </div>
+  <div class="slide-note">
+    <p><strong>Nano Banana arriba:</strong> Collage de espacios del hogar con manchas — sofá, auto, alfombra, colchón. Sepia oscuro.<br>
+    <strong>Grilla inferior:</strong> Reemplaza los emojis con ilustraciones pequeñas estilo grabado vintage o los PNGs del producto.<br>
+    <strong>Producto Dr. Beckmann:</strong> Puedes añadir el PNG centrado sobre la barra teal.</p>
+  </div>
+</div>
+
+<!-- LÁMINA 5 — CTA -->
+<div class="slide-wrap">
+  <div class="label">Lámina 5 / 5 — CTA</div>
+  <div class="slide-cta" data-document-role="page" data-label="L5 CTA">
+    <div class="cta-accent"></div>
+    <div class="cta-accent2"></div>
+
+    <div class="cta-eyebrow">Dr. Beckmann · Disponible en pitaclean.cl</div>
+    <div class="cta-headline">Tu tapicería<br>impecable<br>en 3 minutos.</div>
+    <div class="cta-sub">Escríbenos por DM y te decimos dónde conseguirlo con despacho a todo Chile.</div>
+    <div class="cta-dm">✉ Escríbenos por DM</div>
+    <div class="cta-handle">@pitaclean.cl</div>
+
+    <div class="cta-logo">
+      <span>🔵 LOGO PITACLEAN</span>
+    </div>
+  </div>
+  <div class="slide-note">
+    <p><strong>Esta lámina es solo texto</strong> — sin imágenes IA ni Nano Banana.<br>
+    <strong>Logo PitaClean:</strong> Esquina inferior derecha, PNG transparente, ancho 140px.<br>
+    <strong>Opcional:</strong> PNG del producto Dr. Beckmann en esquina inferior izquierda semitransparente al 60%.</p>
+  </div>
+</div>
+
+</body>
+</html>
